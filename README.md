@@ -1,0 +1,11 @@
+# BitWise-0x Homebrew tap
+
+```sh
+brew install --cask bitwise-0x/tap/vaquero
+```
+
+| Cask | App |
+|---|---|
+| `vaquero` | [Vaquero](https://github.com/BitWise-0x/Vaquero): sorts photos and videos by the people in them, on device. Apple Silicon, macOS 14 or later. |
+
+Vaquero updates itself; `brew upgrade --greedy` also picks up new releases.

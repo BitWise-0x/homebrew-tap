@@ -1,0 +1,38 @@
+# Points the vaquero cask at the newest Vaquero release once its DMG is attached, and commits the change to main.
+name: Bump
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bump
+
+jobs:
+  vaquero:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Update the cask to the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(gh release view --repo BitWise-0x/Vaquero --json tagName -q .tagName)
+          version=${tag#v}
+          current=$(sed -n 's/^  version "\(.*\)"$/\1/p' Casks/vaquero.rb)
+          if [ "$version" = "$current" ]; then echo "already at $version"; exit 0; fi
+          dmg="Vaquero-${version}-arm64.dmg"
+          if ! gh release download "$tag" --repo BitWise-0x/Vaquero --pattern "$dmg" --dir "$RUNNER_TEMP"; then
+            echo "$dmg not attached to $tag yet"; exit 0
+          fi
+          sha=$(sha256sum "$RUNNER_TEMP/$dmg" | cut -d' ' -f1)
+          sed -i -E "s/^  version \".*\"$/  version \"$version\"/; s/^  sha256 \".*\"$/  sha256 \"$sha\"/" Casks/vaquero.rb
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git commit -am "vaquero $version"
+          git push
