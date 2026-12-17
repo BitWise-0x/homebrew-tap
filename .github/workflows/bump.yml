@@ -1,4 +1,4 @@
-# Points the vaquero cask at the newest Vaquero release once its DMG is attached, and commits the change to main.
+# Points each cask at the newest release once its DMG is attached, and commits the change to main.
 name: Bump
 
 on:
@@ -35,4 +35,39 @@ jobs:
           git config user.name github-actions
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git commit -am "vaquero $version"
+          git push
+
+  daemon:
+    needs: vaquero
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Update the cask to the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(gh release view --repo BitWise-co/daemon-releases --json tagName -q .tagName)
+          if [[ ! "$tag" =~ ^v[0-9]+(\.[0-9]+){2}([-+.][0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::unexpected tag $tag"; exit 1
+          fi
+          version=${tag#v}
+          current=$(sed -n 's/^  version "\(.*\)"$/\1/p' Casks/daemon.rb)
+          if [ "$version" = "$current" ]; then echo "already at $version"; exit 0; fi
+          dmg="Daemon-${version}-universal.dmg"
+          assets=$(gh release view "$tag" --repo BitWise-co/daemon-releases --json assets -q '.assets[].name')
+          if ! grep -Fqx "$dmg" <<<"$assets"; then
+            echo "$dmg not attached to $tag yet"; exit 0
+          fi
+          gh release download "$tag" --repo BitWise-co/daemon-releases --pattern "$dmg" --dir "$RUNNER_TEMP"
+          sha=$(sha256sum "$RUNNER_TEMP/$dmg" | cut -d' ' -f1)
+          sed -i -E "s/^  version \".*\"$/  version \"$version\"/; s/^  sha256 \".*\"$/  sha256 \"$sha\"/" Casks/daemon.rb
+          if ! grep -qF "  version \"$version\"" Casks/daemon.rb || ! grep -qF "  sha256 \"$sha\"" Casks/daemon.rb; then
+            echo "::error::cask not updated to $version"; exit 1
+          fi
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git commit -am "daemon $version"
+          git pull --rebase
           git push
