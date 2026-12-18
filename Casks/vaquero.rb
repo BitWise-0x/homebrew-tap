@@ -1,6 +1,6 @@
 cask "vaquero" do
-  version "0.34.4"
-  sha256 "86966d111000332f1c38410cb99d2605e80bf712f3b325fd3bba51ca9b2e633f"
+  version "0.34.5"
+  sha256 "c874257c330353577ea83f0d44fec137fc162a73f88063036cb362559ac59d3b"
 
   url "https://github.com/BitWise-0x/Vaquero/releases/download/v#{version}/Vaquero-#{version}-arm64.dmg"
   name "Vaquero"
