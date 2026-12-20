@@ -20,6 +20,9 @@ cask "vaquero" do
 
   zap trash: [
     "~/Library/Application Support/Vaquero",
+    "~/Library/Caches/Vaquero",
+    "~/Library/Caches/com.bitwise0x.vaquero",
+    "~/Library/HTTPStorages/com.bitwise0x.vaquero",
     "~/Library/Logs/Vaquero",
     "~/Library/Preferences/com.bitwise.Vaquero.plist",
     "~/Library/Preferences/com.bitwise0x.vaquero.plist",
