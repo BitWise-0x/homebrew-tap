@@ -5,7 +5,7 @@ cask "daemon" do
   url "https://github.com/BitWise-co/daemon-releases/releases/download/v#{version}/Daemon-#{version}-universal.dmg",
       verified: "github.com/BitWise-co/daemon-releases/"
   name "Daemon"
-  desc "Robot that lives on the edges of your screen. Talks, plays, has your back"
+  desc "Robot that lives on the edges of your screen"
   homepage "https://daemon.bitwise0x.com/"
 
   livecheck do
