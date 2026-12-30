@@ -1,6 +1,6 @@
 cask "daemon" do
-  version "0.98.0"
-  sha256 "ca66aa5a2b3d1f178d829ddbb241070918584dc0d5cda5613124015671542df8"
+  version "0.98.1"
+  sha256 "4580fb819654dd0491f1ab356fa947be38e3f97dd33f49b5b63aeb63cda21180"
 
   url "https://github.com/BitWise-co/daemon-releases/releases/download/v#{version}/Daemon-#{version}-universal.dmg",
       verified: "github.com/BitWise-co/daemon-releases/"
